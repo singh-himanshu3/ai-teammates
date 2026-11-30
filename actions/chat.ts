@@ -7,6 +7,7 @@ import { validateUIMessages } from "ai"
 import { z } from "zod"
 
 import { getChat } from "@/queries/chat"
+import { isWebOnly, workerMessage } from "@/lib/web-only"
 import { createComputerTools } from "@/lib/agent/computer-tools"
 import type { teammateChat, TeammateMessage } from "@/trigger/chat"
 import {
@@ -26,6 +27,7 @@ const loadTranscript = chat.createLoadTranscriptAction(defaultStorage)
 
 async function authorizeChat(chatId: string) {
   const { has } = await auth.protect()
+  if (isWebOnly()) throw new Error(workerMessage)
   if (!has({ plan: PAID_PLAN })) throw new PaidPlanRequiredError()
   chatIdSchema.parse(chatId)
   const conversation = await getChat(chatId)

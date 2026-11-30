@@ -15,6 +15,7 @@ export function ChatHeader({
   bot,
   members = [],
   isGroup = false,
+  desktopEnabled = true,
   group,
   availableBots = [],
 }: {
@@ -23,6 +24,7 @@ export function ChatHeader({
   bot?: EditableBot | null
   members?: ChatBotProfile[]
   isGroup?: boolean
+  desktopEnabled?: boolean
   group?: EditableGroupChat
   availableBots?: ChatBotProfile[]
 }) {
@@ -65,7 +67,7 @@ export function ChatHeader({
           <span className="flex min-w-0 items-center gap-2">{identity}</span>
         )}
       </h1>
-      {!isGroup && <ChatDesktopToggle />}
+      {!isGroup && desktopEnabled && <ChatDesktopToggle />}
     </header>
   )
 }

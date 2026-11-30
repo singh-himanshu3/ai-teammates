@@ -7,6 +7,8 @@ import { ChatAvatar } from "@/components/chat-avatar"
 import { BotDialog } from "@/components/bot-dialog"
 import { Button } from "@/components/ui/button"
 import { getUserChats } from "@/queries/bot"
+import { isWebOnly } from "@/lib/web-only"
+import { WebOnlyNotice } from "@/components/web-only-notice"
 import {
   Empty,
   EmptyContent,
@@ -19,6 +21,12 @@ export default async function Page() {
   await auth.protect()
   const [chat] = await getUserChats()
   if (chat) redirect(`/chats/${encodeURIComponent(chat.id)}`)
+  if (isWebOnly())
+    return (
+      <main className="flex min-h-svh">
+        <WebOnlyNotice />
+      </main>
+    )
   const avatarSeed = randomUUID()
 
   return (

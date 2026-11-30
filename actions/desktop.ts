@@ -13,11 +13,13 @@ import { sandboxErrorMessage } from "@/lib/agent/sandbox-errors"
 import { getChat } from "@/queries/chat"
 import { PAID_PLAN, paidPlanFailure } from "@/lib/billing/shared"
 import { reportServerError } from "@/lib/monitoring/server"
+import { isWebOnly, workerMessage } from "@/lib/web-only"
 
 const chatIdSchema = z.string().trim().min(1).max(100)
 
 export async function connectChatDesktop(input: unknown) {
   const { userId, has } = await auth.protect()
+  if (isWebOnly()) return { success: false as const, error: workerMessage }
   if (!has({ plan: PAID_PLAN })) return paidPlanFailure
   const parsed = chatIdSchema.safeParse(input)
   const chat = parsed.success ? await getChat(parsed.data) : undefined

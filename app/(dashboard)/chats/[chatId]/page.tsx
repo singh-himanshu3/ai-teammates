@@ -5,6 +5,8 @@ import { getChat } from "@/queries/chat"
 import { getUserBots } from "@/queries/bot"
 import { ChatHeader } from "@/components/chat-header"
 import { Chat } from "@/components/chat"
+import { WebOnlyNotice } from "@/components/web-only-notice"
+import { isWebOnly } from "@/lib/web-only"
 import {
   ChatDesktopHandle,
   ChatDesktopPanel,
@@ -23,6 +25,7 @@ export default async function ChatPage({
 
   if (!chat) notFound()
   const availableBots = chat.kind === "group" ? await getUserBots() : []
+  const webOnly = isWebOnly()
 
   const conversation = (
     <main className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
@@ -32,6 +35,7 @@ export default async function ChatPage({
         bot={chat.bot}
         members={chat.members}
         isGroup={chat.kind === "group"}
+        desktopEnabled={!webOnly}
         availableBots={availableBots}
         group={
           chat.kind === "group"
@@ -43,16 +47,21 @@ export default async function ChatPage({
             : undefined
         }
       />
-      <Chat
-        key={chat.id}
-        chatId={chat.id}
-        kind={chat.kind}
-        members={chat.members}
-      />
+      {webOnly ? (
+        <WebOnlyNotice />
+      ) : (
+        <Chat
+          key={chat.id}
+          chatId={chat.id}
+          kind={chat.kind}
+          members={chat.members}
+        />
+      )}
     </main>
   )
 
-  if (chat.kind === "group") return <div className="h-svh">{conversation}</div>
+  if (webOnly || chat.kind === "group")
+    return <div className="h-svh">{conversation}</div>
 
   return (
     <ChatDesktopProvider key={chat.id}>

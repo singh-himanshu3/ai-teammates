@@ -25,6 +25,7 @@ const client = {
 globalThis.__groupActionTest = { state, db: drizzle({ client }) }
 const source = (text) => `data:text/javascript,${encodeURIComponent(text)}`
 const mocks = {
+  "@/lib/web-only": new URL("../lib/web-only.ts", import.meta.url).href,
   "@/lib/monitoring/server": source("export function reportServerError() {}"),
   "@clerk/nextjs/server": source(
     'export const auth = { protect: async () => { if (!globalThis.__groupActionTest.state.authenticated) throw new Error("Unauthorized"); return { userId: "owner-one", has: ({ plan }) => plan === "user:pro" && globalThis.__groupActionTest.state.paid }; } };'
@@ -143,6 +144,32 @@ test("group mutations require authentication before database access", async () =
   state.authenticated = false
   await assert.rejects(updateGroupChat("group-one", input), /Unauthorized/)
   await assert.rejects(deleteGroupChat("group-one"), /Unauthorized/)
+  assert.equal(state.queries.length, 0)
+})
+
+test("the web preview blocks paid chat and desktop actions before booking usage", async (t) => {
+  reset()
+  const original = process.env.WEB_ONLY
+  process.env.WEB_ONLY = "true"
+  t.after(() => {
+    if (original === undefined) delete process.env.WEB_ONLY
+    else process.env.WEB_ONLY = original
+  })
+  const desktop = await connectChatDesktop("chat-one")
+  assert.equal(desktop.success, false)
+  assert.match(desktop.error, /local worker/)
+  await assert.rejects(
+    startChatSession({
+      chatId: "chat-one",
+      clientData: { provider: "google" },
+    }),
+    /local worker/
+  )
+  await assert.rejects(mintChatAccessToken("chat-one"), /local worker/)
+  await assert.rejects(
+    loadChatTranscript({ chatId: "chat-one" }),
+    /local worker/
+  )
   assert.equal(state.queries.length, 0)
 })
 

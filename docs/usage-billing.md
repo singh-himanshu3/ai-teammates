@@ -57,8 +57,8 @@ Archival preserves sandbox files, including MEMORY.md, across periods.
 
 ## Operations
 
-Deploy **both** `expire-sandbox-lease` and `reconcile-sandbox-leases` with the chat
-worker when shipping. In development, keep `npm run trigger:dev` running so
+The hosted web preview disables chat and desktop connections before a session
+can be booked. In development, keep `npm run trigger:dev` running so
 delayed cleanup jobs execute. The per-minute reconciliation schedule runs in
 deployed Trigger environments and recovers expired leases after failures.
 One-minute Daytona idle stop and auto-archive settings provide additional

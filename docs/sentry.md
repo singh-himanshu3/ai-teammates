@@ -58,6 +58,6 @@ verification endpoint was removed afterward; it is not a permanent public route.
 
 Run `node --test --test-concurrency=1 scripts/*.test.mjs` for regression tests,
 including expected-error filtering and serialized worker-stack preservation.
-Run the typechecker, lint and production build before shipping. Deployment is
-separate: push the approved changes to Railway's source branch and deploy the
-updated Trigger tasks, then confirm events from the production environment.
+The hosted release deploys the web service from Railway's source branch.
+Production monitoring covers the web service. Worker instrumentation can be
+exercised locally with `npm run trigger:dev`.
